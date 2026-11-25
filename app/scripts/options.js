@@ -202,6 +202,66 @@ function warnIfEmpty(btn) {
 	});
 }
 
+function getSanitizedPageHTML() {
+	const page = document.documentElement.cloneNode(true);
+	page.querySelectorAll("input").forEach((input) => {
+		input.value = "";
+		input.checked = false;
+		input.removeAttribute("value");
+		input.removeAttribute("checked");
+	});
+	page.querySelectorAll("textarea").forEach((textarea) => {
+		textarea.value = "";
+		textarea.textContent = "";
+	});
+	page.querySelectorAll("select").forEach((select) => {
+		select.selectedIndex = -1;
+	});
+	page.querySelectorAll("select option").forEach((option) => {
+		option.selected = false;
+		option.removeAttribute("selected");
+	});
+	page.querySelectorAll('[contenteditable="true"]').forEach((element) => {
+		element.textContent = "";
+	});
+	return `<!DOCTYPE html>\n${page.outerHTML}`;
+}
+
+async function downloadDebugReport() {
+	if (!confirm("The report may contain private page content or personal information in addon logs. Form values will be removed, but please review the ZIP before sharing it. Continue?")) {
+		return;
+	}
+
+	const status = document.getElementById("debug-report-status");
+	const button = document.getElementById("debug-report-button");
+	button.disabled = true;
+	status.textContent = "Preparing debug report…";
+
+	try {
+		const [tab] = await browser.tabs.query({currentWindow: true, active: true});
+		if (!tab || !tab.id || !tab.url) {
+			throw new Error("Could not read the active tab. Open the addon from its toolbar button and try again.");
+		}
+		const [pageHtml] = await browser.tabs.executeScript(tab.id, {
+			code: `(${getSanitizedPageHTML.toString()})()`
+		});
+		if (typeof pageHtml !== "string") {
+			throw new Error("Firefox did not return the page HTML. This page may not allow addon access.");
+		}
+
+		await browser.runtime.sendMessage({
+			type: "yal_create_debug_report",
+			pageUrl: tab.url,
+			pageHtml
+		});
+		status.textContent = "Choose where to save the ZIP file.";
+	} catch (error) {
+		console.error("Unable to create the debug report.", error);
+		status.textContent = error.message || "Unable to create the debug report.";
+	} finally {
+		button.disabled = false;
+	}
+}
 
 /*
 MAIN
@@ -300,6 +360,8 @@ docReady(function() {
 	document.getElementById("list-remove-creator").addEventListener( 'click', () => {
 		removeThisCreator();
 	});
+
+	document.getElementById("debug-report-button").addEventListener("click", downloadDebugReport);
 
 	var enable_debug = new Konami(function() {
 		console.log("Konami code done !")

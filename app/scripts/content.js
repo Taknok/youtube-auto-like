@@ -7,8 +7,8 @@ const IS_CLASSIC = (window.location.hostname === 'www.youtube.com') && !IS_TV;
 // Create an OptionManager
 let optionManager = new OptionManager(OPTIONS);
 
-// init de log function
-var log = () => {}
+// Capture diagnostics even when console debug output is disabled.
+var log = (...args) => globalThis.YALDebugLog(...args);
 
 // page's variables that will be retreived (10s fail)
 var ytInitialPlayerResponse = undefined;
@@ -163,8 +163,7 @@ function isVideoLoaded() {
 
 // Fetch our options then fire things up
 optionManager.get().then((options) => {
-	// set the real log function once options are loaded
-	log = options.debug ? console.log.bind(console, "yal :") : () => {};
+	log = options.debug ? console.log.bind(console, "yal :") : globalThis.YALDebugLog;
 	log(`youtube auto like ${options.plugin_version} injected`);
 	let jsInitChecktimer = null;
 
