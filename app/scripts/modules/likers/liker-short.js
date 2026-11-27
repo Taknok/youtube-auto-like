@@ -21,13 +21,13 @@ class ShortLiker extends MetaLiker {
 
 		// if not button is generated, the user is subscribed
 		if (subscribeButton === null) {
-			log("sub button does not exist, user is subscribed");
+			debugLog(...log("sub button does not exist, user is subscribed"));
 			return true;
 		}
 
 		// if user just subscribed, the button is generated but with a tonal style, if not subscribed the button is generated with a filled style
 		let isTonal = subscribeButton.querySelector("button.ytSpecButtonShapeNextTonal") !== null
-		log("sub button is tonal: ", isTonal)
+		debugLog(...log("sub button is tonal: ", isTonal))
 		return isTonal;
 	}
 }

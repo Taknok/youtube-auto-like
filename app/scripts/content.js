@@ -7,8 +7,9 @@ const IS_CLASSIC = (window.location.hostname === 'www.youtube.com') && !IS_TV;
 // Create an OptionManager
 let optionManager = new OptionManager(OPTIONS);
 
-// Capture diagnostics even when console debug output is disabled.
-var log = (...args) => globalThis.YALDebugLog(...args);
+// Capture diagnostics separately so the native console call retains its caller.
+var log = globalThis.YALDebugLog;
+var debugLog = () => {};
 
 // page's variables that will be retreived (10s fail)
 var ytInitialPlayerResponse = undefined;
@@ -17,22 +18,22 @@ window.currentLiker = null;
 
 // Add a listener to get the creator
 browser.runtime.onMessage.addListener( function(msg, sender, sendResponse) {
-	log("New message received");
+	debugLog(...log("New message received"));
 	// If the received message has the expected format...
 	if (msg === "get_creator_from_video") {
 		let creator = getCreatorFromVideo();
-		log("Sending response", creator);
+		debugLog(...log("Sending response", creator));
 		sendResponse(creator);
 	} else if (msg == "get_creator_from_home") {
 		let creator = getCreatorFromHome();
-		log("Sending response", creator);
+		debugLog(...log("Sending response", creator));
 		sendResponse(creator);
 	}
 });
 
 getVariableFromPage("ytInitialPlayerResponse")
 	.then((value) => {
-		log("Got variable:", value);
+		debugLog(...log("Got variable:", value));
 		ytInitialPlayerResponse = value;
 	})
 	.catch((err) => {
@@ -41,7 +42,7 @@ getVariableFromPage("ytInitialPlayerResponse")
 
 getVariableFromPage("ytInitialData")
 	.then((value) => {
-		log("Got variable:", value);
+		debugLog(...log("Got variable:", value));
 		ytInitialData = value;
 	})
 	.catch((err) => {
@@ -98,37 +99,37 @@ function isVisible(elem) {
 }
 
 function startLikerProcess(options) {
-	log("Starting liker process");
+	debugLog(...log("Starting liker process"));
 	var IS_PAPER = document.querySelector("ytd-subscribe-button-renderer") !== null;
 	var IS_SHORT = location.pathname.startsWith("/shorts");
 	window.IS_PAPER = IS_PAPER;
 	window.IS_SHORT = IS_SHORT;
 
 	if (IS_SHORT && !options.like_short) {
-		log("Shorts are disabled by user option");
+		debugLog(...log("Shorts are disabled by user option"));
 		return;
 	}
 	if (!IS_SHORT && !options.like_normal) {
-		log("Normal videos are disabled by user option");
+		debugLog(...log("Normal videos are disabled by user option"));
 		return;
 	}
 
 	let liker = null;
 	if (IS_SHORT) {
-		log("short liker init");
+		debugLog(...log("short liker init"));
 		liker = new ShortLiker(options);
 	} else {
 		if (IS_PAPER) {
-			log("paper liker init");
+			debugLog(...log("paper liker init"));
 			liker = new PaperLiker(options);
 		}
 	}
 
 	if (IS_CLASSIC) {
-		log("Classic youtube detected");
+		debugLog(...log("Classic youtube detected"));
 		liker.init();
 	} else {
-		log("YAL: Other youtube are not supported");
+		debugLog(...log("YAL: Other youtube are not supported"));
 	}
 
 	window.currentLiker = liker;
@@ -163,21 +164,21 @@ function isVideoLoaded() {
 
 // Fetch our options then fire things up
 optionManager.get().then((options) => {
-	log = options.debug ? console.log.bind(console, "yal :") : globalThis.YALDebugLog;
-	log(`youtube auto like ${options.plugin_version} injected`);
+	debugLog = options.debug ? globalThis.YALConsoleLog : () => {};
+	debugLog(...log(`youtube auto like ${options.plugin_version} injected`));
 	let jsInitChecktimer = null;
 
 	function setEventListeners(evt) {
 		function checkForJS_Finish() {
-			log("Checking if video is loaded");
+			debugLog(...log("Checking if video is loaded"));
 			if ( isVideoLoaded() ) {
-				log("Video is loaded, starting liker process");
+				debugLog(...log("Video is loaded, starting liker process"));
 				startLikerProcess(options);
 				// getBrowser().storage.onChanged.addListener(storageChangeHandler);
 				clearInterval(jsInitChecktimer);
 				jsInitChecktimer = null;
 			} else {
-				log("Video is not loaded yet");
+				debugLog(...log("Video is not loaded yet"));
 			}
 		}
 
@@ -185,7 +186,7 @@ optionManager.get().then((options) => {
 	}
 
 	document.addEventListener("yt-navigate-finish", function (event) {
-		log("yt-navigate-finish event detected");
+		debugLog(...log("yt-navigate-finish event detected"));
 		if (jsInitChecktimer !== null) clearInterval(jsInitChecktimer);
 		if (window.currentLiker) {
 			window.currentLiker.destroy();
@@ -194,7 +195,7 @@ optionManager.get().then((options) => {
 		if (isVideoPage()) {
 			setEventListeners();
 		} else {
-			log("Not a video page");
+			debugLog(...log("Not a video page"));
 		}
 	});
 });

@@ -54,7 +54,11 @@
 		});
 	}
 
-	globalThis.YALDebugLog = (...args) => recordMessage("log", ["yal :", ...args]);
+	globalThis.YALConsoleLog = console.log.bind(console, "yal :");
+	globalThis.YALDebugLog = (...args) => {
+		recordMessage("log", ["yal :", ...args]);
+		return args;
+	};
 
 	for (const method of methods) {
 		const original = console[method].bind(console);

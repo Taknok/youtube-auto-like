@@ -15,6 +15,7 @@ const zip = read("app/scripts/modules/utils/debug-report.js");
 function createExtension(debug) {
 	const listeners = [];
 	const printed = [];
+	const printedStacks = [];
 	let report;
 	const browser = {
 		runtime: {
@@ -39,7 +40,10 @@ function createExtension(debug) {
 		}
 	};
 	const makeConsole = () => Object.fromEntries(
-		["debug", "info", "log", "warn", "error"].map((method) => [method, (...args) => printed.push(args)])
+		["debug", "info", "log", "warn", "error"].map((method) => [method, (...args) => {
+			printed.push(args);
+			printedStacks.push(new Error().stack);
+		}])
 	);
 	const backgroundContext = vm.createContext({
 		browser,
@@ -70,9 +74,9 @@ function createExtension(debug) {
 		URL
 	});
 	contentContext.window = contentContext;
-	vm.runInContext(logger, contentContext);
-	vm.runInContext(content, contentContext);
-	return {browser, backgroundContext, contentContext, printed, getReport: () => report};
+	vm.runInContext(logger, contentContext, {filename: "debug-logger.js"});
+	vm.runInContext(content, contentContext, {filename: "content.js"});
+	return {browser, backgroundContext, contentContext, printed, printedStacks, getReport: () => report};
 }
 
 function readZipFile(bytes, wanted) {
@@ -144,6 +148,8 @@ test("exports an empty log buffer as a YAML sequence", () => {
 test("captures background and enabled debug console messages without duplication and bounds the buffer", async () => {
 	const extension = createExtension(true);
 	await Promise.resolve();
+	assert.match(extension.printedStacks[0], /at content\.js:\d+:\d+/);
+	assert.doesNotMatch(extension.printedStacks[0], /debug-logger\.js/);
 	assert.equal(extension.backgroundContext.YAL_DEBUG_LOGS.filter(
 		(entry) => entry.message.includes("youtube auto like 1.0 injected")
 	).length, 1);
@@ -156,6 +162,15 @@ test("captures background and enabled debug console messages without duplication
 	assert.equal(logs[0].message, "yal : message 1");
 	assert.equal(logs[499].message, "yal : message 500");
 	assert.equal(extension.printed.filter((args) => args.includes("youtube auto like 1.0 injected")).length, 1);
+});
+
+test("evaluates diagnostic arguments once and records them without console output when debug is disabled", async () => {
+	const extension = createExtension(false);
+	await Promise.resolve();
+	vm.runInContext('let calls = 0; debugLog(...log("value", ++calls));', extension.contentContext);
+	assert.equal(vm.runInContext("calls", extension.contentContext), 1);
+	assert.equal(extension.backgroundContext.YAL_DEBUG_LOGS.at(-1).message, "yal : value 1");
+	assert.equal(extension.printed.length, 0);
 });
 
 test("records messages from a background page with a document", () => {

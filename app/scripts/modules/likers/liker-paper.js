@@ -19,7 +19,7 @@ class PaperLiker extends MetaLiker {
 	isUserSubscribed() {
 		let subscribeButtons = document.querySelectorAll("ytd-subscribe-button-renderer")
 		let buttonExist = subscribeButtons.length > 0
-		log("sub button exist: ", buttonExist, subscribeButtons)
+		debugLog(...log("sub button exist: ", buttonExist, subscribeButtons))
 		if (!buttonExist) return false
 
 		let subscribeButton = subscribeButtons[0]
