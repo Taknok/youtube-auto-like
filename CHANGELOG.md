@@ -1,3 +1,15 @@
+## [4.6.0](https://github.com/Taknok/youtube-auto-like/compare/4.5.3...4.6.0) (2026-11-29)
+
+### Features
+
+* Add export log button ([d7a6275](https://github.com/Taknok/youtube-auto-like/commit/d7a62750101a6341414a3d2b644e5fc89b4a281d))
+
+### Bug Fixes
+
+* handle multiple creator ([f32680e](https://github.com/Taknok/youtube-auto-like/commit/f32680e2ee61d1fe13a890efd5cf55c85ce682a1))
+* keep log original line number ([4a46c60](https://github.com/Taknok/youtube-auto-like/commit/4a46c60ed53b61166b7c76c93a04d5d0cb8f66fb))
+* propagate changes on dev to main ([45da9e5](https://github.com/Taknok/youtube-auto-like/commit/45da9e5021b960ef7045e818db5813a463025d44))
+
 ## [4.5.3](https://github.com/Taknok/youtube-auto-like/compare/4.5.2...4.5.3) (2026-10-24)
 
 ### Bug Fixes
