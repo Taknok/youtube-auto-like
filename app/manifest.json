@@ -12,6 +12,7 @@
   "default_locale": "en",
   "permissions": [
     "activeTab",
+    "downloads",
     "storage"
   ],
   "browser_action": {
@@ -32,6 +33,7 @@
         "*://*.music.youtube.com/*"
       ],
       "js": [
+        "scripts/modules/utils/debug-logger.js",
         "scripts/constants.js",
         "scripts/modules/storage/option-manager.js",
         "scripts/modules/utils/miscellaneous.js",
@@ -46,6 +48,8 @@
   "background": {
     "scripts": [
       "scripts/background.js",
+      "scripts/modules/utils/debug-logger.js",
+      "scripts/modules/utils/debug-report.js",
       "scripts/modules/storage/option-manager.js",
       "scripts/constants.js"
     ]

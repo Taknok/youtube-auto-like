@@ -24,18 +24,18 @@ class MetaLiker {
 		}
 		this._timers.clear();
 		this.IS_STARTED = false;
-		log("destroying liker 0");
+		debugLog(...log("destroying liker 0"));
 	}
 
 	scheduleTimeout(callback, delay) {
 		if (this._isDestroyed) {
-			log("destroying liker 1")
+			debugLog(...log("destroying liker 1"))
 			return null;
 		}
 		const timer = setTimeout(() => {
 			this._timers.delete(timer);
 			if (this._isDestroyed) {
-				log("destroying liker 2")
+				debugLog(...log("destroying liker 2"))
 				return;
 			}
 			callback();
@@ -46,7 +46,7 @@ class MetaLiker {
 
 	async update_options() {
 		this.options = await optionManager.get();
-		log("options updated");
+		debugLog(...log("options updated"));
 		return;
 	}
 
@@ -143,7 +143,7 @@ class MetaLiker {
 			return [like, dislike];
 		});
 
-		log("got buttons");
+		debugLog(...log("got buttons"));
 		return [likeElement, dislikeElement];
 	}
 
@@ -159,7 +159,7 @@ class MetaLiker {
 	 */
 	async waitForButtons() {
 		while (!(this.getActionsElements())) {
-			log("wait 1s for box");
+			debugLog(...log("wait 1s for box"));
 			await new Promise(resolve => this.scheduleTimeout(resolve, 1000));
 		}
 	}
@@ -174,12 +174,12 @@ class MetaLiker {
 			await new Promise(resolve => this.scheduleTimeout(resolve, 1000));
 		}
 		
-		log("Get Video:", this.video());
+		debugLog(...log("Get Video:", this.video()));
 
 		if (this.isLive()) {
-			log("Video is live");
+			debugLog(...log("Video is live"));
 			this.liveStartedAt = this.video().currentTime;
-			log("Start watching live at", this.liveStartedAt);
+			debugLog(...log("Start watching live at", this.liveStartedAt));
 		}
 	}
 
@@ -200,13 +200,13 @@ class MetaLiker {
 		while (true) {
 			// Instant like
 			if (this.options.like_timer === "instant") {
-				log("waitTimer: instant");
+				debugLog(...log("waitTimer: instant"));
 				return;
 			}
 
 			// Wait until ads are over
 			if (this.video().closest(".ad-showing,.ad-interrupting") !== null) {
-				log("waitTimer: ad");
+				debugLog(...log("waitTimer: ad"));
 				await new Promise(resolve => this.scheduleTimeout(resolve, 1000));
 				continue;
 			}
@@ -216,15 +216,15 @@ class MetaLiker {
 			let timeAtLikeMinute = Infinity;
 			
 			if (this.options.like_timer === "random") {
-				log("waitTimer: random");
+				debugLog(...log("waitTimer: random"));
 				percentAtLike = this.randomTimerPercent;
 			}
 			if (this.options.percentage_timer && !this.isLive()) {
-				log("waitTimer: percent");
+				debugLog(...log("waitTimer: percent"));
 				percentAtLike = this.options.percentage_value;
 			}
 			if (this.options.minute_timer) {
-				log("waitTimer: minute");
+				debugLog(...log("waitTimer: minute"));
 				timeAtLikeMinute = this.options.minute_value * 60;
 			}
 
@@ -243,7 +243,7 @@ class MetaLiker {
 				timeAtLike = duration - 2;
 			}
 
-			log(currentT, duration, timeAtLike);
+			debugLog(...log(currentT, duration, timeAtLike));
 
 			if (currentT >= timeAtLike) {
 				return;
@@ -258,35 +258,35 @@ class MetaLiker {
 	 * @return {Boolean} True if the like or dislike button is active
 	 */
 	async isVideoRatedMeta() {
-		log("checking if video is rated");
+		debugLog(...log("checking if video is rated"));
 		let [like, dislike] = await this.getButtons();
-		log([like, dislike]);
+		debugLog(...log([like, dislike]));
 		let isRated = this.isVideoRated(like, dislike);
-		log("is rated: ", isRated);
+		debugLog(...log("is rated: ", isRated));
 		return isRated;
 	}
 
 	async shouldLike() {
 		let rated = await this.isVideoRatedMeta();
 		if (rated) {
-			log("Not like: already liked video");
+			debugLog(...log("Not like: already liked video"));
 			return false;
 		}
 
 		let mode_should_like = false;
 		if (this.options.like_what === "subscribed") {
-			log("Sub mode");
+			debugLog(...log("Sub mode"));
 			mode_should_like = this.isUserSubscribed();	
 		} else if (this.options.like_what === "all") {
-			log("All mode");
+			debugLog(...log("All mode"));
 			mode_should_like = true;
 		} else {
 			return false;
 		}
 		
-		log("Use list:", this.options.use_list);
+		debugLog(...log("Use list:", this.options.use_list));
 		if (!this.options.use_list) {
-			log(`Should like: ${mode_should_like}`)
+			debugLog(...log(`Should like: ${mode_should_like}`))
 			return mode_should_like;
 		}
 
@@ -296,17 +296,17 @@ class MetaLiker {
 		let should_like;
 
 		if (this.options.type_list === "white") {
-			log("List is in white mode");
+			debugLog(...log("List is in white mode"));
 			should_like = combineWithOr ? mode_should_like || in_list : mode_should_like && in_list;
 		} else if (this.options.type_list === "black") {
-			log("List is in black mode");
+			debugLog(...log("List is in black mode"));
 			should_like = combineWithOr ? mode_should_like || !in_list : mode_should_like && !in_list;
 		} else {
 			console.error("Unknown list type for liker");
 			return mode_should_like;
 		}
 
-		log(`Should like: ${should_like}`);
+		debugLog(...log(`Should like: ${should_like}`));
 		return should_like;
 	}
 
@@ -329,15 +329,15 @@ class MetaLiker {
 		//if not defined this is the 1st run
 		if (!this.hasOwnProperty("IS_STARTED")) { 
 			this.IS_STARTED = true;
-			log("blockMultipleRun: allow")
+			debugLog(...log("blockMultipleRun: allow"))
 			return false;
 		} else {
 			if (this.IS_STARTED) {
-				log("blockMultipleRun: blocked");
+				debugLog(...log("blockMultipleRun: blocked"));
 				return true
 			} else { //could be a new video in playlist
 				this.IS_STARTED = true;
-				log("blockMultipleRun: allow, next video in playlist")
+				debugLog(...log("blockMultipleRun: allow, next video in playlist"))
 				return false;
 			}
 		}
@@ -356,7 +356,7 @@ class MetaLiker {
 	 */
 	async init() {
 		if (this.options.like_what === "none") {
-			log("yt-autolike disabled")
+			debugLog(...log("yt-autolike disabled"))
 			return;
 		}
 
@@ -364,14 +364,14 @@ class MetaLiker {
 		// 	return window.location.href.indexOf("watch") > -1
 		// }
 		// if (!isVideo()) {
-		// 	log("not a video");
+		// 	debugLog(...log("not a video"));
 		// 	return;
 		// }
 
 		if (this.blockMultipleRun()) {
 			return;
 		}
-		log('yt-autolike start')
+		debugLog(...log('yt-autolike start'))
 
 		await this.update_options();
 
@@ -385,7 +385,7 @@ class MetaLiker {
 		then we don't need to do anything.
 			*/
 		if ( !await this.shouldLike() ) {
-			log("not liked check 1");
+			debugLog(...log("not liked check 1"));
 			this.finish();
 			return;
 		}
@@ -403,12 +403,12 @@ class MetaLiker {
 		Maybe the use did an action while we was waiting, so check again
 		*/
 		if ( !await this.shouldLike() ) {
-			log("not liked check 2");
+			debugLog(...log("not liked check 2"));
 			this.finish();
 			return;
 		}
 		this.attemptLike();
-		log('liked');
+		debugLog(...log('liked'));
 		this.options.counter += 1;
 		optionManager.set(this.options).then(() => {
 			this.finish();							

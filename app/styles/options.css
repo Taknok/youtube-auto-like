@@ -281,6 +281,22 @@ input[type="button"]:after {
   overflow-wrap: anywhere;
 }
 
+#debug-report {
+	font-size: 13px;
+}
+
+#debug-report-button {
+	width: 100%;
+}
+
+#debug-report p {
+	margin: 0.6em 0;
+}
+
+#debug-report-status {
+	color: #555;
+}
+
 hr {
 	border-top: 1px solid #8c8b8b;
 }
