@@ -12,7 +12,6 @@
   "default_locale": "en",
   "permissions": [
     "activeTab",
-    "downloads",
     "storage"
   ],
   "browser_action": {

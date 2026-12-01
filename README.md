@@ -35,7 +35,7 @@ npx web-ext build --source-dir app --overwrite-dest --artifacts-dir dist
 ```
 
 ### Debug reports
-Use **Download debug report** in the addon popup to save a ZIP containing the active page URL, a page HTML snapshot, and up to 500 addon diagnostic and console messages in `addon-logs.yaml`. Diagnostic messages are captured even when the hidden debug option is off. Form control values are removed from the HTML, but the page content and logs can still contain private information; review it before sharing. Only logs captured after the addon starts are included, not existing DevTools console history.
+Use **Download debug report** in the addon popup to save a ZIP containing the active page URL, a page HTML snapshot, and up to 500 addon diagnostic and console messages in `addon-logs.yaml`. The report is created locally without access to your download history; your browser's download settings determine where it is saved. Attach the ZIP to an issue if you choose to share it. Diagnostic messages are captured even when the hidden debug option is off. Form control values are removed from the HTML, but the page content and logs can still contain private information; review it before sharing. Only logs captured after the addon starts are included, not existing DevTools console history.
 
 ## Credits
 - [Austencm](https://github.com/austencm/youtube-auto-like)

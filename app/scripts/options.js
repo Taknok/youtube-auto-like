@@ -249,12 +249,18 @@ async function downloadDebugReport() {
 			throw new Error("Firefox did not return the page HTML. This page may not allow addon access.");
 		}
 
-		await browser.runtime.sendMessage({
+		const report = await browser.runtime.sendMessage({
 			type: "yal_create_debug_report",
 			pageUrl: tab.url,
 			pageHtml
 		});
-		status.textContent = "Choose where to save the ZIP file.";
+		const link = document.createElement("a");
+		link.href = report.url;
+		link.download = report.filename;
+		document.body.appendChild(link);
+		link.click();
+		link.remove();
+		status.textContent = "Check your browser downloads for the ZIP file. Review it before sharing.";
 	} catch (error) {
 		console.error("Unable to create the debug report.", error);
 		status.textContent = error.message || "Unable to create the debug report.";

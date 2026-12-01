@@ -64,7 +64,7 @@ function formatDebugLogs(logs) {
 	}).join("");
 }
 
-async function downloadDebugReport(pageUrl, pageHtml) {
+function createDebugReport(pageUrl, pageHtml) {
 	const manifest = browser.runtime.getManifest();
 	const timestamp = new Date().toISOString();
 	const files = [
@@ -87,36 +87,12 @@ async function downloadDebugReport(pageUrl, pageHtml) {
 		}
 	];
 	const zipUrl = URL.createObjectURL(DebugReportZip.create(files));
-	let downloadId;
-	try {
-		downloadId = await browser.downloads.download({
-			url: zipUrl,
-			filename: `youtube-auto-like-debug-${timestamp.replace(/[:.]/g, "-")}.zip`,
-			saveAs: true
-		});
-	} catch (error) {
-		URL.revokeObjectURL(zipUrl);
-		throw error;
-	}
-
-	function releaseUrl() {
-		browser.downloads.onChanged.removeListener(onChanged);
-		URL.revokeObjectURL(zipUrl);
-	}
-
-	function onChanged(delta) {
-		if (delta.id === downloadId && delta.state &&
-			(delta.state.current === "complete" || delta.state.current === "interrupted")) {
-			releaseUrl();
-		}
-	}
-
-	browser.downloads.onChanged.addListener(onChanged);
-	const [download] = await browser.downloads.search({id: downloadId});
-	if (download && (download.state === "complete" || download.state === "interrupted")) {
-		releaseUrl();
-	}
-	return {downloadId};
+	// Keep the URL alive after the popup closes and while the save dialog is open.
+	setTimeout(() => URL.revokeObjectURL(zipUrl), 10 * 60 * 1000);
+	return {
+		url: zipUrl,
+		filename: `youtube-auto-like-debug-${timestamp.replace(/[:.]/g, "-")}.zip`
+	};
 }
 
 browser.runtime.onMessage.addListener((message, sender) => {
@@ -131,6 +107,6 @@ browser.runtime.onMessage.addListener((message, sender) => {
 		if (typeof message.pageUrl !== "string" || typeof message.pageHtml !== "string") {
 			throw new Error("The debug report is missing page data.");
 		}
-		return downloadDebugReport(message.pageUrl, message.pageHtml);
+		return Promise.resolve(createDebugReport(message.pageUrl, message.pageHtml));
 	}
 });
