@@ -58,7 +58,7 @@
   },
   "browser_specific_settings": {
     "gecko": {
-      "id": "{21b3b6ae-1582-4db8-84b3-b6cc45a4a92c}",
+      "id": "youtube-auto-like-development@taknok.github.io",
       "data_collection_permissions": {
         "required": [
           "none"

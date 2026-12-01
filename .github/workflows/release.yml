@@ -31,6 +31,9 @@ jobs:
       - name: Install dependencies
         run: npm install --no-package-lock
 
+      - name: Test release packaging
+        run: node --test tests/production-release.test.cjs
+
       - name: Run semantic-release
         id: semantic
         env:
