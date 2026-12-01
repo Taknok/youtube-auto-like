@@ -1,3 +1,9 @@
+## [4.6.1](https://github.com/Taknok/youtube-auto-like/compare/4.6.0...4.6.1) (2026-12-01)
+
+### Bug Fixes
+
+* Rebuild download report by using browser default settings NO PERMISSION NEEDED ANYMORE ([736e1a1](https://github.com/Taknok/youtube-auto-like/commit/736e1a1d206f07ede129a887b03867e3592f28e6))
+
 ## [4.6.0](https://github.com/Taknok/youtube-auto-like/compare/4.5.3...4.6.0) (2026-11-29)
 
 ### Features

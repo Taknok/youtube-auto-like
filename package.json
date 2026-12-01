@@ -2,6 +2,7 @@
   "name": "youtube-auto-like",
   "private": true,
   "scripts": {
+    "prepare:production": "node scripts/prepare-production.js",
     "release": "semantic-release"
   },
   "devDependencies": {

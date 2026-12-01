@@ -11,12 +11,15 @@ const logger = read("app/scripts/modules/utils/debug-logger.js");
 const content = read("app/scripts/content.js");
 const background = read("app/scripts/background.js");
 const zip = read("app/scripts/modules/utils/debug-report.js");
+const options = read("app/scripts/options.js");
 
 function createExtension(debug) {
 	const listeners = [];
 	const printed = [];
 	const printedStacks = [];
 	let report;
+	let cleanup;
+	let revokedUrl;
 	const browser = {
 		runtime: {
 			id: "test-addon",
@@ -32,11 +35,6 @@ function createExtension(debug) {
 					return Promise.reject(error);
 				}
 			}
-		},
-		downloads: {
-			download: async () => 1,
-			search: async () => [{state: "complete"}],
-			onChanged: {addListener() {}, removeListener() {}}
 		}
 	};
 	const makeConsole = () => Object.fromEntries(
@@ -52,7 +50,14 @@ function createExtension(debug) {
 		location: {protocol: "moz-extension:", pathname: "/_generated_background_page.html"},
 		TextEncoder,
 		Blob,
-		URL: {createObjectURL(blob) { report = blob; return "blob:test"; }, revokeObjectURL() {}}
+		URL: {
+			createObjectURL(blob) { report = blob; return "blob:test"; },
+			revokeObjectURL(url) { revokedUrl = url; }
+		},
+		setTimeout(callback, delay) {
+			assert.equal(delay, 10 * 60 * 1000);
+			cleanup = callback;
+		}
 	});
 	vm.runInContext(background, backgroundContext);
 	vm.runInContext(logger, backgroundContext);
@@ -76,7 +81,12 @@ function createExtension(debug) {
 	contentContext.window = contentContext;
 	vm.runInContext(logger, contentContext, {filename: "debug-logger.js"});
 	vm.runInContext(content, contentContext, {filename: "content.js"});
-	return {browser, backgroundContext, contentContext, printed, printedStacks, getReport: () => report};
+	return {
+		browser, backgroundContext, contentContext, printed, printedStacks,
+		getReport: () => report,
+		cleanup: () => cleanup(),
+		getRevokedUrl: () => revokedUrl
+	};
 }
 
 function readZipFile(bytes, wanted) {
@@ -96,15 +106,86 @@ function readZipFile(bytes, wanted) {
 test("exports content diagnostics with debug console output disabled", async () => {
 	const extension = createExtension(false);
 	await Promise.resolve();
-	await extension.browser.runtime.sendMessage({
+	const result = await extension.browser.runtime.sendMessage({
 		type: "yal_create_debug_report",
 		pageUrl: "https://www.youtube.com/watch?v=test",
 		pageHtml: "<html></html>"
 	});
 	const bytes = Buffer.from(await extension.getReport().arrayBuffer());
+	assert.equal(result.url, "blob:test");
+	assert.match(result.filename, /^youtube-auto-like-debug-.*\.zip$/);
+	assert.equal(readZipFile(bytes, "page.html"), "<html></html>");
+	assert.match(readZipFile(bytes, "report-info.txt"), /Page URL: https:\/\/www\.youtube\.com\/watch\?v=test/);
 	const logs = yaml.load(readZipFile(bytes, "addon-logs.yaml"));
 	assert.ok(logs.some((entry) => entry.context === "content" && entry.message.includes("youtube auto like 1.0 injected")));
 	assert.equal(extension.printed.length, 0);
+	extension.cleanup();
+	assert.equal(extension.getRevokedUrl(), "blob:test");
+});
+
+test("downloads the report via a link without the downloads permission", async () => {
+	const extension = createExtension(false);
+	const status = {textContent: ""};
+	const button = {disabled: false};
+	let clicked;
+	let removed = false;
+	extension.browser.tabs = {
+		query: async () => [{id: 42, url: "https://www.youtube.com/watch?v=test"}],
+		executeScript: async () => ["<html>snapshot</html>"]
+	};
+	const context = vm.createContext({
+		browser: extension.browser,
+		I18n: class { populateText() {} },
+		OptionManager: class {},
+		OPTIONS: {},
+		confirm: () => true,
+		console,
+		document: {
+			addEventListener() {},
+			getElementById(id) { return id === "debug-report-status" ? status : button; },
+			createElement(tag) {
+				assert.equal(tag, "a");
+				return {
+					click() { clicked = {href: this.href, download: this.download}; },
+					remove() { removed = true; }
+				};
+			},
+			body: {appendChild() {}}
+		}
+	});
+	vm.runInContext(options, context);
+	await context.downloadDebugReport();
+	assert.equal(clicked.href, "blob:test");
+	assert.match(clicked.download, /^youtube-auto-like-debug-.*\.zip$/);
+	assert.equal(removed, true);
+	assert.equal(button.disabled, false);
+	assert.match(status.textContent, /browser downloads/);
+	const bytes = Buffer.from(await extension.getReport().arrayBuffer());
+	assert.equal(readZipFile(bytes, "page.html"), "<html>snapshot</html>");
+	assert.ok(!JSON.parse(read("app/manifest.json")).permissions.includes("downloads"));
+});
+
+test("reports export errors and re-enables the button", async () => {
+	const status = {textContent: ""};
+	const button = {disabled: false};
+	const errors = [];
+	const context = vm.createContext({
+		browser: {tabs: {query: async () => []}},
+		I18n: class { populateText() {} },
+		OptionManager: class {},
+		OPTIONS: {},
+		confirm: () => true,
+		console: {error: (...args) => errors.push(args)},
+		document: {
+			addEventListener() {},
+			getElementById: (id) => id === "debug-report-status" ? status : button
+		}
+	});
+	vm.runInContext(options, context);
+	await context.downloadDebugReport();
+	assert.match(status.textContent, /Could not read the active tab/);
+	assert.equal(button.disabled, false);
+	assert.equal(errors.length, 1);
 });
 
 test("exports valid YAML literal blocks preserving quotes, indentation and newlines", async () => {

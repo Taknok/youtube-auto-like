@@ -24,18 +24,25 @@ Do you know another language? _I sure don't._ Feel free to contribute with a [pu
 
 ## Developers
 The debug mode option can be displayed in the addon popup by entering the konami code while the addon popup is opened.<br>
-:warning: `browser.storage.sync` can cause issues when loaded temporarily, change it by `browser.storage.local` in **scripts/option-manager.js**.<br>
 [PR](https://github.com/Taknok/youtube-auto-like/pulls) are welcomed :)
 
+### Local Firefox testing
+Open `about:debugging` > **This Firefox** > **Load Temporary Add-on** and select `app/manifest.json`.
+
+The source uses a separate development ID with its own initially empty counter and settings. The published add-on and its storage are not replaced. Disable the published add-on while testing to avoid both versions acting on YouTube.
+
 ### Devcontainer
-Open the repository in a devcontainer to install the project's Node.js dependencies automatically. To package the extension locally, run:
+Open the repository in a devcontainer to install the project's Node.js dependencies automatically. To package the production extension locally, run:
 
 ```sh
-npx web-ext build --source-dir app --overwrite-dest --artifacts-dir dist
+production_dir="$(node scripts/prepare-production.js)"
+npx web-ext build --source-dir "$production_dir" --overwrite-dest --artifacts-dir dist
 ```
 
+The release pipeline uses a production-ID copy for the GitHub ZIP and Firefox submission. After Firefox publishing succeeds, it updates the `amo` branch with the exact source used for those artifacts. The source manifest on `main` and `dev` retains the development ID.
+
 ### Debug reports
-Use **Download debug report** in the addon popup to save a ZIP containing the active page URL, a page HTML snapshot, and up to 500 addon diagnostic and console messages in `addon-logs.yaml`. Diagnostic messages are captured even when the hidden debug option is off. Form control values are removed from the HTML, but the page content and logs can still contain private information; review it before sharing. Only logs captured after the addon starts are included, not existing DevTools console history.
+Use **Download debug report** in the addon popup to save a ZIP containing the active page URL, a page HTML snapshot, and up to 500 addon diagnostic and console messages in `addon-logs.yaml`. The report is created locally without access to your download history; your browser's download settings determine where it is saved. Attach the ZIP to an issue if you choose to share it. Diagnostic messages are captured even when the hidden debug option is off. Form control values are removed from the HTML, but the page content and logs can still contain private information; review it before sharing. Only logs captured after the addon starts are included, not existing DevTools console history.
 
 ## Credits
 - [Austencm](https://github.com/austencm/youtube-auto-like)
