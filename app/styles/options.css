@@ -1,5 +1,5 @@
 body {
-	width: 305px;
+	max-width: 305px;
 	margin: 0;
 	padding: 30px;
 	font-family: 'Titillium Web';
@@ -108,8 +108,14 @@ input[type='radio'], input[type='radio']:focus, input[type='radio']:hover, input
     outline: 0;
 }
 
-input[type='radio']:hover, input[type='radio']:checked {
-	transform: scale(1.1);
+input[type='radio'] {
+	vertical-align: top;
+	top: 0;
+}
+
+input[type='radio'] + label {
+	flex: 1;
+	min-width: 0;
 }
 
 input[type='radio']:active {
@@ -124,21 +130,48 @@ input[type='radio']:checked::before {
 	top: 2px;
 }
 
-input.toggle-on-button ~ .toggle-content {
-	max-height: 0;
-	overflow: hidden;
+input.toggle-on-button ~ div.toggle-content {
+	display: none;
 }
 
-input.toggle-on-button:checked ~ .toggle-content {
-	max-height:100%;
+input.toggle-on-button:checked ~ div.toggle-content {
+	display: block;
+}
+
+.option-row {
+	display: flex;
+}
+
+.option-row > input {
+	flex-shrink: 0;
+	top: 0;
+}
+
+.option-row > label {
+	margin-bottom: 0;
+}
+
+.toggle-option-row {
+	flex-wrap: wrap;
+}
+
+.toggle-option-row > .toggle-content {
+	box-sizing: border-box;
+	flex: 0 0 100%;
 }
 
 .list-mode-info {
 	display: inline-block;
-	position: relative;
 	margin-left: 0.2em;
-	top: -0.2em;
-	cursor: help;
+	vertical-align: center;
+	color: #666;
+	opacity: 1;
+	transition: none;
+}
+
+.list-mode-info:hover {
+	transform: none;
+	opacity: 1;
 }
 
 .list-mode-info-icon {
@@ -159,40 +192,6 @@ input.toggle-on-button:checked ~ .toggle-content {
 .list-mode-info:focus-visible .list-mode-info-icon {
 	outline: 2px solid #e62117;
 	outline-offset: 2px;
-}
-
-.list-mode-info-content {
-	position: absolute;
-	top: calc(100% + 0.5em);
-	left: -110px;
-	z-index: 1;
-	width: 260px;
-	box-sizing: border-box;
-	padding: 0.75em;
-	border: 1px solid #ccc;
-	border-radius: 0.3em;
-	background: #fff;
-	box-shadow: 0 2px 8px rgb(0 0 0 / 20%);
-	font-size: 13px;
-	line-height: 1.4;
-	visibility: hidden;
-	opacity: 0;
-	transition: opacity 0.1s ease-in-out;
-	cursor: default;
-}
-
-.list-mode-info:hover .list-mode-info-content,
-.list-mode-info:focus .list-mode-info-content {
-	visibility: visible;
-	opacity: 1;
-}
-
-.list-mode-info-content p {
-	margin: 0;
-}
-
-.list-mode-info-content p + p {
-	margin-top: 0.5em;
 }
 
 .visually-hidden {
@@ -226,7 +225,7 @@ input[type="number"] {
 	padding-left: 0.25em;
 }
 
-input[type="button"] {
+input[type="button"], .creator-action-button {
   outline: none;
   height: 40px;
   text-align: center;
@@ -241,18 +240,62 @@ input[type="button"] {
   font-weight: bold;
   transition: all 0.25s ease;
 }
-input[type="button"]:hover {
+.creator-action-button {
+  box-sizing: border-box;
+  height: auto;
+  min-height: 40px;
+  padding: 0.5em 0.75em;
+  font-family: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+input[type="button"]:hover, .creator-action-button:hover {
   color: white;
   background: #cf1e15;
   border: 2px solid #cf1e15;
 }
-input[type="button"]:active {
+input[type="button"]:active, .creator-action-button:active {
   letter-spacing: 2px;
 }
 input[type="button"]:after {
   content: "SUBMIT";
 }
 
+#options-form-list .form-group {
+  display: flex;
+  align-items: stretch;
+  gap: 1em;
+  margin-bottom: 0.2em;
+}
+
+#options-form-list .creator-action-button {
+  box-sizing: border-box;
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  min-height: 40px;
+  margin-right: 0;
+  padding: 0.5em 0.75em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#debug-report {
+	font-size: 13px;
+}
+
+#debug-report-button {
+	width: 100%;
+}
+
+#debug-report p {
+	margin: 0.6em 0;
+}
+
+#debug-report-status {
+	color: #555;
+}
 
 hr {
 	border-top: 1px solid #8c8b8b;
@@ -369,8 +412,4 @@ table th {
 	height: 1.15em;
 	position: relative;
 	top: 0.2em;
-}
-
-strong {
-	font-weight: bold;
 }

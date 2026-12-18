@@ -17,17 +17,17 @@ class ShortLiker extends MetaLiker {
 	 *                   the current video's channel
 	 */
 	isUserSubscribed() {
-		let subscribeButton = document.querySelector("yt-subscribe-button-view-model")
+		let subscribeButton = document.querySelector("yt-subscribe-button-view-model");
 
 		// if not button is generated, the user is subscribed
 		if (subscribeButton === null) {
-			log("sub button does not exist, user is subscribed");
+			debugLog(...log("sub button does not exist, user is subscribed"));
 			return true;
 		}
 
 		// if user just subscribed, the button is generated but with a tonal style, if not subscribed the button is generated with a filled style
-		let isTonal = subscribeButton.querySelector("button.ytSpecButtonShapeNextTonal") !== null
-		log("sub button is tonal: ", isTonal)
+		let isTonal = subscribeButton.querySelector("button.ytSpecButtonShapeNextTonal") !== null;
+		debugLog(...log("sub button is tonal: ", isTonal));
 		return isTonal;
 	}
 }

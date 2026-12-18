@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   publish:
@@ -21,6 +21,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref || github.ref }}
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -28,17 +29,32 @@ jobs:
       - name: Install dependencies
         run: npm install --no-package-lock
 
+      - name: Test release packaging
+        run: node --test tests/production-release.test.cjs
+
+      - name: Prepare production source
+        id: production
+        run: echo "source_dir=$(node scripts/prepare-production.js)" >> "$GITHUB_OUTPUT"
+
       - name: Build extension package
-        run: npx web-ext build --source-dir app --overwrite-dest --artifacts-dir dist
+        run: npx web-ext build --source-dir "$PRODUCTION_DIR" --overwrite-dest --artifacts-dir dist
+        env:
+          PRODUCTION_DIR: ${{ steps.production.outputs.source_dir }}
 
       - name: Publish to Firefox Add-ons
         env:
           WEB_EXT_API_KEY: ${{ secrets.FIREFOX_API_KEY }}
           WEB_EXT_API_SECRET: ${{ secrets.FIREFOX_API_SECRET }}
+          PRODUCTION_DIR: ${{ steps.production.outputs.source_dir }}
         run: |
           npx web-ext sign \
-            --source-dir app \
+            --source-dir "$PRODUCTION_DIR" \
             --api-key "$WEB_EXT_API_KEY" \
             --api-secret "$WEB_EXT_API_SECRET" \
             --artifacts-dir dist \
             --channel listed
+
+      - name: Update published source branch
+        env:
+          PRODUCTION_DIR: ${{ steps.production.outputs.source_dir }}
+        run: node scripts/update-amo-branch.js "$PRODUCTION_DIR"

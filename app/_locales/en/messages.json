@@ -75,10 +75,10 @@
 	"mngURL": {
 		"message": "Channel URL"
 	},
-	"mngExportChannels": {
+	"msgExportChannels": {
 		"message": "Export channels"
 	},
-	"mngImportChannels": {
+	"msgImportChannels": {
 		"message": "Import channels"
 	},
 	"optListOr": {
@@ -104,5 +104,29 @@
 	},
 	"optListInfoOr": {
 		"message": "A video can match either the selected like mode or the list rule."
+	},
+	"msgExportSuccess": {
+		"message": "Creator list exported."
+	},
+	"msgExportFail": {
+		"message": "Export failed."
+	},
+	"msgImportFail": {
+		"message": "Import failed"
+	},
+	"msgImportCancel": {
+		"message": "Import cancelled."
+	},
+	"msgImportSucess": {
+		"message": "Import successful."
+	},
+	"msgImportConfirm": {
+		"message": "Importing will erase the current creator list. Are you sure you want to proceed?"
+	},
+	"msgCreatorRemoved": {
+		"message": "Creator removed from list."
+	},
+	"msgCreatorRemovalFail": {
+		"message": "Failed to remove creator."
 	}
 }

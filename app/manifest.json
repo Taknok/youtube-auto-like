@@ -1,6 +1,6 @@
 {
   "name": "__MSG_appName__",
-  "version": "4.5.0",
+  "version": "4.6.1",
   "manifest_version": 2,
   "description": "__MSG_appDesc__",
   "icons": {
@@ -32,6 +32,7 @@
         "*://*.music.youtube.com/*"
       ],
       "js": [
+        "scripts/modules/utils/debug-logger.js",
         "scripts/constants.js",
         "scripts/modules/storage/option-manager.js",
         "scripts/modules/utils/miscellaneous.js",
@@ -46,6 +47,8 @@
   "background": {
     "scripts": [
       "scripts/background.js",
+      "scripts/modules/utils/debug-logger.js",
+      "scripts/modules/utils/debug-report.js",
       "scripts/modules/storage/option-manager.js",
       "scripts/constants.js"
     ]
@@ -55,7 +58,7 @@
   },
   "browser_specific_settings": {
     "gecko": {
-      "id": "{21b3b6ae-1582-4db8-84b3-b6cc45a4a92c}",
+      "id": "youtube-auto-like-development@taknok.github.io",
       "data_collection_permissions": {
         "required": [
           "none"

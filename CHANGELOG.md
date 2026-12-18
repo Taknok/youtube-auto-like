@@ -1,3 +1,49 @@
+## [4.6.1](https://github.com/Taknok/youtube-auto-like/compare/4.6.0...4.6.1) (2026-12-01)
+
+### Bug Fixes
+
+* Rebuild download report by using browser default settings NO PERMISSION NEEDED ANYMORE ([736e1a1](https://github.com/Taknok/youtube-auto-like/commit/736e1a1d206f07ede129a887b03867e3592f28e6))
+
+## [4.6.0](https://github.com/Taknok/youtube-auto-like/compare/4.5.3...4.6.0) (2026-11-29)
+
+### Features
+
+* Add export log button ([d7a6275](https://github.com/Taknok/youtube-auto-like/commit/d7a62750101a6341414a3d2b644e5fc89b4a281d))
+
+### Bug Fixes
+
+* handle multiple creator ([f32680e](https://github.com/Taknok/youtube-auto-like/commit/f32680e2ee61d1fe13a890efd5cf55c85ce682a1))
+* keep log original line number ([4a46c60](https://github.com/Taknok/youtube-auto-like/commit/4a46c60ed53b61166b7c76c93a04d5d0cb8f66fb))
+* propagate changes on dev to main ([45da9e5](https://github.com/Taknok/youtube-auto-like/commit/45da9e5021b960ef7045e818db5813a463025d44))
+
+## [4.5.3](https://github.com/Taknok/youtube-auto-like/compare/4.5.2...4.5.3) (2026-10-24)
+
+### Bug Fixes
+
+* Improve inputs and labels alignment in options ([a992691](https://github.com/Taknok/youtube-auto-like/commit/a9926919715c3a78c5e09f50b11d0e1939d805c0))
+* Notification message not showing in list management ([66042e3](https://github.com/Taknok/youtube-auto-like/commit/66042e37739aae3acdadd8d1bb794d7190243b0a)), closes [#157](https://github.com/Taknok/youtube-auto-like/issues/157)
+* **option:** Handle overflow in input ([1c0a890](https://github.com/Taknok/youtube-auto-like/commit/1c0a8907e7dfab8e2c570d262745716f6fdbf6e8)), closes [#157](https://github.com/Taknok/youtube-auto-like/issues/157)
+
+## [4.5.2](https://github.com/Taknok/youtube-auto-like/compare/4.5.1...4.5.2) (2026-10-23)
+
+### Bug Fixes
+
+* italian json ([796c1eb](https://github.com/Taknok/youtube-auto-like/commit/796c1eb36ef7d769eb38750bdbca311687ff4bdd))
+
+## [4.5.1](https://github.com/Taknok/youtube-auto-like/compare/4.5.0...4.5.1) (2026-10-23)
+
+### Bug Fixes
+
+* Add it translation ([3130ca4](https://github.com/Taknok/youtube-auto-like/commit/3130ca4a940128f0bfba245f8d97f2e254d508fe))
+* allow translation for result notification for list management ([1d0b4ad](https://github.com/Taknok/youtube-auto-like/commit/1d0b4ad63298fe32b0668935896010c54bf8da99))
+* label's overflow stays on right of radio button ([039e987](https://github.com/Taknok/youtube-auto-like/commit/039e9874dbaa51b66b765b336ce114f5eecfc3ec))
+* liked status not detected ([75f8733](https://github.com/Taknok/youtube-auto-like/commit/75f87332d850ca311481b091987119c330089c43)), closes [#155](https://github.com/Taknok/youtube-auto-like/issues/155)
+* remove info popup triggering overflow ([fd53e43](https://github.com/Taknok/youtube-auto-like/commit/fd53e430b9ff4f163185f51d565223b5e3dc0e5f))
+* translate export success message ([eab5b6b](https://github.com/Taknok/youtube-auto-like/commit/eab5b6b611e38a008e9c35326de54824260688c6))
+* Update es translation ([09dfa7b](https://github.com/Taknok/youtube-auto-like/commit/09dfa7b062e8fefd685645d67d50e9189f15d4d5))
+* Update fr translation ([b61b5f9](https://github.com/Taknok/youtube-auto-like/commit/b61b5f9c14d1df0e4915deee06032c2d9f43e372))
+* Update nl translation ([933289a](https://github.com/Taknok/youtube-auto-like/commit/933289aff5c1394439698b1b21e87e2c2b6f5f0f))
+
 ## [4.5.0](https://github.com/Taknok/youtube-auto-like/compare/4.4.2...4.5.0) (2026-10-09)
 
 ### Features

@@ -17,12 +17,18 @@ class PaperLiker extends MetaLiker {
 	 *                   the current video's channel
 	 */
 	isUserSubscribed() {
-		let subscribeButtons = document.querySelectorAll("ytd-subscribe-button-renderer")
-		let buttonExist = subscribeButtons.length > 0
-		log("sub button exist: ", buttonExist, subscribeButtons)
-		if (!buttonExist) return false
+		let subscribeButtons = document.querySelectorAll("ytd-video-owner-renderer");
 
-		let subscribeButton = subscribeButtons[0]
-		return subscribeButton.wrappedJSObject.data.subscribed
+		let buttonExist = subscribeButtons.length > 0;
+		debugLog(...log("sub button exist: ", buttonExist, subscribeButtons));
+		if (!buttonExist) return false;
+
+		let subscribeButton = subscribeButtons[0];
+		let subscribed = subscribeButton.wrappedJSObject.data.subscriptionButton.subscribed;
+
+		if (subscribed === undefined) {
+			return false;
+		}
+		return subscribed;
 	}
 }
